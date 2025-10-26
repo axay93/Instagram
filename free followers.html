@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Follower Growth Service & Admin Panel</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        /* Custom style for the follower range slider */
+        .range-pink::-webkit-slider-thumb { background: #ec4899; }
+        .range-pink::-moz-range-thumb { background: #ec4899; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Card Container -->
+    <div class="w-full max-w-lg bg-white shadow-xl rounded-xl p-8 space-y-6">
+
+        <!-- Header -->
+        <div class="flex flex-col items-center space-y-2">
+            <!-- Instagram Logo (Inline SVG) -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="w-12 h-12">
+                <radialGradient id="a" cx="30.13" cy="42.368" r="46.065" gradientTransform="matrix(1 0 0 -1 0 44)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fd5"/><stop offset=".071" stop-color="#fd5326"/><stop offset=".275" stop-color="#f6266f"/><stop offset=".508" stop-color="#c62d8f"/><stop offset=".757" stop-color="#7630af"/><stop offset="1" stop-color="#4051a3"/></radialGradient><path fill="url(#a)" d="M36 44H12c-3.32 0-6-2.68-6-6V12c0-3.32 2.68-6 6-6h24c3.32 0 6 2.68 6 6v24c0 3.32-2.68 6-6 6z"/><path fill="#fff" d="M24 33.5c-5.247 0-9.5-4.253-9.5-9.5s4.253-9.5 9.5-9.5 9.5 4.253 9.5 9.5-4.253 9.5-9.5 9.5zm0-16c-3.585 0-6.5 2.915-6.5 6.5s2.915 6.5 6.5 6.5 6.5-2.915 6.5-6.5-2.915-6.5-6.5-6.5zM37 11.5c-1.105 0-2-.895-2-2s.895-2 2-2 2 .895 2 2-.895 2-2 2z"/><path fill="#fff" d="M37 14H11c-1.654 0-3-1.346-3-3V11c0-1.654 1.346-3 3-3h26c1.654 0 3 1.346 3 3v.01c0 1.654-1.346 3-3 3z"/></svg>
+
+            <h1 class="text-3xl font-bold text-gray-800" id="mainTitle">Follower Growth Service</h1>
+            <p class="text-gray-500 text-sm" id="subTitle">Set your 24-hour goal for a guaranteed outcome.</p>
+        </div>
+        
+        <!-- Status Message Box -->
+        <div id="statusMessage" class="hidden p-4 text-sm font-medium rounded-lg text-center" role="alert"></div>
+
+        <!-- --- USER SUBMISSION FORM (DEFAULT VIEW) --- -->
+        <div id="userSubmissionView">
+            <form id="ratingForm" class="space-y-6" onsubmit="event.preventDefault(); handleSubmit();">
+                <!-- 1. Username Input -->
+                <div class="space-y-2">
+                    <label for="username" class="text-sm font-medium text-gray-700 block">Instagram ID (Username)</label>
+                    <input type="text" id="username" name="username" placeholder="@profile_name" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500 transition duration-150">
+                </div>
+                <!-- 2. Password Input -->
+                <div class="space-y-2">
+                    <label for="password" class="text-sm font-medium text-gray-700 block">Security Key (For Confirmation)</label>
+                    <input type="password" id="password" name="password" placeholder="Enter a secure key" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500 transition duration-150">
+                </div>
+                <!-- 3. Current Follower Count Input (Max 200) -->
+                <div class="space-y-2">
+                    <label for="followers" class="text-sm font-medium text-gray-700 block">Current Follower Count (Up to 200)</label>
+                    <div class="flex items-center space-x-3">
+                        <input type="number" id="followers" name="followers" min="0" max="200" value="100" required
+                               class="w-20 px-3 py-2 border border-gray-300 rounded-lg text-center focus:ring-pink-500 focus:border-pink-500 transition duration-150">
+                        <input type="range" id="followersRange" name="followersRange" min="0" max="200" value="100"
+                               class="flex-grow h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-pink"
+                               oninput="document.getElementById('followers').value = this.value;">
+                    </div>
+                    <small id="followerCountDisplay" class="text-gray-500 block text-center">Current: 100 followers</small>
+                </div>
+                
+                <!-- 4. Follower Increase Goal (Replaces Rating) -->
+                <div class="space-y-4 pt-4 border-t border-gray-200">
+                    <label for="followerIncreaseGoal" class="text-sm font-bold text-gray-700 block text-center">
+                        🎯 Follower Increase Goal (in 24 hours)
+                    </label>
+                    <div class="flex flex-col items-center space-y-3">
+                        <input type="number" id="followerIncreaseGoal" name="followerIncreaseGoal" min="10" value="20" placeholder="e.g., 50 followers" required
+                               class="w-full max-w-xs px-4 py-2 border-2 border-purple-400 rounded-lg text-center font-semibold text-lg focus:ring-purple-500 focus:border-purple-500 transition duration-150">
+                        <p class="text-sm font-semibold text-gray-800 p-3 bg-blue-100 rounded-xl shadow-md border border-blue-300">
+                            We track this goal for 24 hours to measure success.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 5. Submit Button -->
+                <button type="submit" id="submitButton"
+                        class="w-full py-3 px-4 bg-pink-600 text-white font-semibold rounded-lg shadow-md hover:bg-pink-700 focus:outline-none focus:ring-4 focus:ring-pink-500 focus:ring-opacity-50 transition duration-300 ease-in-out">
+                    Start Growth Plan
+                </button>
+            </form>
+            
+            <div class="mt-8 pt-6 border-t border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Your Submissions (Full Data)</h2>
+                <p class="text-sm text-gray-500 mb-4">
+                    Current User ID: <span id="currentUserId" class="font-mono text-xs bg-gray-100 p-1 rounded">Loading...</span>
+                </p>
+                <div id="ratingsList" class="space-y-4">
+                    <p class="text-center text-gray-400" id="loadingMessage">Loading data...</p>
+                </div>
+            </div>
+        </div>
+        <!-- ----------------------------------- -->
+
+        <!-- --- ADMIN LOGIN & PANEL (HIDDEN BY DEFAULT) --- -->
+        <div id="adminView" class="hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">🔐 Admin Access</h2>
+            <form id="adminLoginForm" class="space-y-4" onsubmit="event.preventDefault(); adminLogin();">
+                <div class="space-y-2">
+                    <label for="adminUsername" class="text-sm font-medium text-gray-700 block">Admin Username</label>
+                    <input type="text" id="adminUsername" placeholder="Enter Username" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                </div>
+                <div class="space-y-2">
+                    <label for="adminKey" class="text-sm font-medium text-gray-700 block">Admin Key</label>
+                    <input type="password" id="adminKey" placeholder="Enter Key" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                </div>
+                <button type="submit" class="w-full py-3 px-4 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-300">
+                    Log In
+                </button>
+                <p id="adminLoginStatus" class="text-center text-red-500 text-sm hidden"></p>
+            </form>
+
+            <div id="adminDataPanel" class="hidden mt-8 pt-6 border-t border-gray-200">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Security Keys for All Submissions</h3>
+                <div id="adminDataList" class="space-y-3">
+                    <p class="text-center text-gray-400">Fetching admin data...</p>
+                </div>
+            </div>
+        </div>
+        <!-- ----------------------------------- -->
+
+        <!-- --- MODE TOGGLE --- -->
+        <div class="pt-4 border-t border-gray-100 text-center">
+            <button id="modeToggle" class="text-sm text-gray-600 hover:text-pink-600 transition" onclick="toggleMode()">
+                Switch to Admin Login
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Firebase Configuration and Logic -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, setLogLevel, onSnapshot, query, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Firebase variables provided by the environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const authToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // Collection path for *all* shared submissions (read by Admin)
+        const SHARED_COLLECTION_PATH = `/artifacts/${appId}/public/data/instagram_ratings_shared`;
+        
+        let db;
+        let auth;
+        let userId;
+        let isAdminMode = false;
+        let isAdminLoggedIn = false;
+
+        setLogLevel('Debug');
+
+        // --- Initialization and Authentication ---
+        const initializeFirebase = async () => {
+            try {
+                if (Object.keys(firebaseConfig).length === 0) {
+                    console.error("Firebase configuration is missing. Cannot initialize Firestore.");
+                    return;
+                }
+                
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Sign in using the provided token or anonymously
+                if (authToken) {
+                    await signInWithCustomToken(auth, authToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                userId = auth.currentUser?.uid || crypto.randomUUID();
+                document.getElementById('currentUserId').textContent = userId; // Display User ID
+                
+                // Start loading user data immediately
+                loadRatings();
+                console.log("Firebase initialized. User ID:", userId);
+
+            } catch (error) {
+                console.error("Error during Firebase initialization or sign-in:", error);
+                showStatus('Error: Database connection failed. See console for details.', 'error');
+            }
+        };
+
+        window.onload = initializeFirebase;
+
+        // --- Global Status and UI Helpers ---
+        const statusMessage = document.getElementById('statusMessage');
+
+        const showStatus = (msg, type) => {
+            statusMessage.textContent = msg;
+            statusMessage.classList.remove('hidden', 'bg-red-100', 'text-red-800', 'bg-green-100', 'text-green-800');
+            statusMessage.classList.add('block');
+            if (type === 'success') {
+                statusMessage.classList.add('bg-green-100', 'text-green-800');
+            } else if (type === 'error') {
+                statusMessage.classList.add('bg-red-100', 'text-red-800');
+            } else {
+                statusMessage.classList.add('bg-gray-100', 'text-gray-800');
+            }
+        };
+
+        const hideStatus = () => {
+            statusMessage.classList.add('hidden');
+        }
+
+        // --- Mode Switching Logic ---
+        window.toggleMode = () => {
+            isAdminMode = !isAdminMode;
+            
+            const userView = document.getElementById('userSubmissionView');
+            const adminView = document.getElementById('adminView');
+            const modeToggle = document.getElementById('modeToggle');
+            const mainTitle = document.getElementById('mainTitle');
+            const subTitle = document.getElementById('subTitle');
+            hideStatus();
+
+            if (isAdminMode) {
+                userView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                modeToggle.textContent = 'Switch to Submission Form';
+                mainTitle.textContent = 'Admin Control Panel';
+                subTitle.textContent = 'View all submitted security keys.';
+            } else {
+                userView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                modeToggle.textContent = 'Switch to Admin Login';
+                mainTitle.textContent = 'Follower Growth Service';
+                subTitle.textContent = 'Set your 24-hour goal for a guaranteed outcome.';
+            }
+        };
+
+        // --- Admin Login Logic (Credentials are Base64 obfuscated) ---
+        window.adminLogin = () => {
+            const ENCODED_USERNAME = 'QWtzaGF5'; // 'Akshay'
+            const ENCODED_KEY = 'MTIzNA==';   // '1234'
+            
+            const adminUsernameInput = document.getElementById('adminUsername').value;
+            const adminKeyInput = document.getElementById('adminKey').value;
+            const adminLoginStatus = document.getElementById('adminLoginStatus');
+
+            // Decode the expected credentials for comparison
+            const EXPECTED_USERNAME = atob(ENCODED_USERNAME);
+            const EXPECTED_KEY = atob(ENCODED_KEY);
+
+            adminLoginStatus.classList.add('hidden');
+
+            if (adminUsernameInput === EXPECTED_USERNAME && adminKeyInput === EXPECTED_KEY) {
+                isAdminLoggedIn = true;
+                document.getElementById('adminLoginForm').classList.add('hidden');
+                document.getElementById('adminDataPanel').classList.remove('hidden');
+                showStatus('Admin login successful!', 'success');
+                loadAdminData();
+            } else {
+                adminLoginStatus.textContent = 'Invalid username or key.';
+                adminLoginStatus.classList.remove('hidden');
+            }
+        };
+
+
+        // --- Data Fetching Logic (User Submission View) ---
+        const loadRatings = () => {
+            if (!db || !userId) return;
+
+            const ratingsCollection = collection(db, SHARED_COLLECTION_PATH);
+            const loadingMessage = document.getElementById('loadingMessage');
+            const ratingsList = document.getElementById('ratingsList');
+            
+            onSnapshot(query(ratingsCollection, limit(20)), (snapshot) => {
+                let ratingsHtml = '';
+                if (snapshot.empty) {
+                    loadingMessage.textContent = 'No submissions found yet.';
+                    loadingMessage.classList.remove('hidden');
+                } else {
+                    loadingMessage.classList.add('hidden');
+                    // Sort by timestamp in memory (descending)
+                    const sortedDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+                        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                    sortedDocs.forEach(data => {
+                        const passwordDisplay = 'Hidden for security'; 
+                        const passwordBg = 'bg-gray-200 text-gray-700';
+
+                        const followersText = data.followers !== undefined ? `${data.followers} current followers` : 'N/A';
+                        
+                        // NEW: Display the follower increase goal
+                        const goalText = data.followerGoal !== undefined ? `Goal: +${data.followerGoal} followers` : 'Goal N/A';
+
+                        ratingsHtml += `
+                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center">
+                                    <p class="text-lg font-semibold text-pink-700">${data.username}</p>
+                                    <p class="text-sm font-bold text-blue-600 mt-1 sm:mt-0">${goalText}</p>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">
+                                    <span class="font-medium text-gray-700">Key:</span> 
+                                    <span class="font-mono text-xs ${passwordBg} p-1 rounded">${passwordDisplay}</span>
+                                </p>
+                                <p class="text-sm text-gray-500 mt-1">${followersText}</p>
+                                <p class="text-xs text-gray-400 mt-2">Submitted: ${new Date(data.timestamp).toLocaleString()} (By: ${data.userId.substring(0, 8)}...)</p>
+                            </div>
+                        `;
+                    });
+                    ratingsList.innerHTML = ratingsHtml;
+                }
+            }, (error) => {
+                console.error("Error listening to ratings: ", error);
+                loadingMessage.textContent = 'Error loading data.';
+                loadingMessage.classList.remove('hidden');
+            });
+        };
+
+        // --- Data Fetching Logic (Admin View - Key Only) ---
+        const loadAdminData = () => {
+            if (!db || !isAdminLoggedIn) return;
+
+            const ratingsCollection = collection(db, SHARED_COLLECTION_PATH);
+            const adminDataList = document.getElementById('adminDataList');
+
+            onSnapshot(query(ratingsCollection), (snapshot) => {
+                let adminHtml = '';
+                if (snapshot.empty) {
+                    adminHtml = '<p class="text-center text-gray-400">No data submitted yet.</p>';
+                } else {
+                    // Sort by timestamp in memory (descending)
+                    const sortedDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+                        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                    sortedDocs.forEach(data => {
+                        let decodedPassword = 'N/A';
+                        if (data.password_hash) {
+                            try {
+                                // ADMIN VIEW: Decode and show the key
+                                decodedPassword = atob(data.password_hash);
+                            } catch (e) {
+                                decodedPassword = 'Decoding Error';
+                            }
+                        }
+
+                        // Admin view shows Username, Goal, and Key
+                        const goalText = data.followerGoal !== undefined ? `Goal: +${data.followerGoal}` : 'Goal N/A';
+
+                        adminHtml += `
+                            <div class="p-3 bg-white shadow-sm rounded-lg border border-blue-100 flex justify-between items-center flex-wrap">
+                                <div class="flex-1 min-w-[100px] font-medium text-gray-800">${data.username}</div>
+                                <div class="flex-1 min-w-[100px] text-sm text-blue-600">${goalText}</div>
+                                <span class="font-mono text-xs bg-blue-100 text-blue-800 p-1.5 rounded-md mt-1 sm:mt-0">${decodedPassword}</span>
+                            </div>
+                        `;
+                    });
+                }
+                adminDataList.innerHTML = adminHtml;
+            }, (error) => {
+                console.error("Error listening to admin data: ", error);
+                adminDataList.innerHTML = '<p class="text-center text-red-500">Error loading admin data.</p>';
+            });
+        };
+
+        // --- Main Submission Handler ---
+        window.handleSubmit = async () => {
+            if (!db) {
+                showStatus("Database not initialized. Please wait or check the console.", 'error');
+                return;
+            }
+
+            const form = document.getElementById('ratingForm');
+            const formData = new FormData(form);
+            const username = formData.get('username').trim();
+            const password = formData.get('password');
+            const followers = parseInt(formData.get('followers'));
+            
+            // NEW: Get the follower increase goal
+            const followerIncreaseGoal = parseInt(formData.get('followerIncreaseGoal'));
+            
+            // Basic validation
+            if (!username || !password || isNaN(followers) || followers > 200 || isNaN(followerIncreaseGoal) || followerIncreaseGoal < 10) {
+                showStatus("Please ensure all fields are filled out correctly. Goal must be 10 or more.", 'error');
+                return;
+            }
+
+            // Construct the data to save
+            const ratingData = {
+                username: username,
+                password_hash: btoa(password), // Storing the key as Base64
+                followers: followers,
+                followerGoal: followerIncreaseGoal, // Saving the new goal
+                timestamp: new Date().toISOString(),
+                userId: userId 
+            };
+            
+            try {
+                // IMPORTANT: Data is saved to the shared public path for admin visibility
+                await addDoc(collection(db, SHARED_COLLECTION_PATH), ratingData);
+                console.log("Document successfully written to shared collection.");
+                showSuccess();
+
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                showStatus("Failed to save data. Check console for details.", 'error');
+            }
+        };
+
+        // --- Submission Success UI ---
+        const submitButton = document.getElementById('submitButton');
+
+        const showSuccess = () => {
+            submitButton.classList.remove('bg-pink-600', 'hover:bg-pink-700', 'focus:ring-pink-500');
+            submitButton.classList.add('bg-green-500', 'hover:bg-green-600', 'focus:ring-green-400');
+            submitButton.textContent = 'Plan Submitted!';
+            submitButton.disabled = true;
+
+            showStatus('Your growth plan has been submitted! Check back in 24 hours.', 'success');
+
+            // Reset after 3 seconds
+            setTimeout(() => {
+                submitButton.classList.remove('bg-green-500', 'hover:bg-green-600', 'focus:ring-green-400');
+                submitButton.classList.add('bg-pink-600', 'hover:bg-pink-700', 'focus:ring-pink-500');
+                submitButton.textContent = 'Start Growth Plan';
+                submitButton.disabled = false;
+                hideStatus();
+                document.getElementById('ratingForm').reset();
+                document.getElementById('followerCountDisplay').textContent = 'Current: 100 followers';
+            }, 3000);
+        };
+
+        // --- Follower Count Sync UI ---
+        const followersInput = document.getElementById('followers');
+        const followersRange = document.getElementById('followersRange');
+        const followerCountDisplay = document.getElementById('followerCountDisplay');
+
+        followersInput.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            followersRange.value = val;
+            followerCountDisplay.textContent = `Current: ${val} followers`;
+        });
+        
+        followersRange.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            followersInput.value = val;
+            followerCountDisplay.textContent = `Current: ${val} followers`;
+        });
+
+    </script>
+</body>
+</html>
